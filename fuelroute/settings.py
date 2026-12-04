@@ -127,3 +127,6 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# OpenStreetMap tiles require a Referer; Django defaults to "same-origin", which strips it
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

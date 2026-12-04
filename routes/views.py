@@ -36,5 +36,8 @@ def route_api(request):
 @require_GET
 def route_map(request):
     """Same trip rendered on a Leaflet map (route is cached, so no extra routing call)."""
+    if not (request.GET.get("start") or request.GET.get("finish")):
+        # Fresh visit: show the empty form instead of an error
+        return render(request, "routes/map.html", {"result": None, "error": None, "query": request.GET})
     result, error, status = _plan(request)
     return render(request, "routes/map.html", {"result": result, "error": error, "query": request.GET}, status=status)
