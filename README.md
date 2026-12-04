@@ -18,11 +18,15 @@ python manage.py runserver
 
 ## Use
 
+```bash
+curl -X POST http://127.0.0.1:8000/api/route/ \
+  -H "Content-Type: application/json" \
+  -d '{"start": "New York, NY", "finish": "Los Angeles, CA"}'
+
+# coordinates work too: {"start": "40.71,-74.00", "finish": "34.05,-118.24"}
 ```
-GET /api/route/?start=New York, NY&finish=Los Angeles, CA
-GET /api/route/?start=40.71,-74.00&finish=34.05,-118.24
-GET /map/?start=Dallas, TX&finish=Chicago, IL      # same trip on a Leaflet map
-```
+
+The same trip on a Leaflet map: `GET /map/?start=Dallas, TX&finish=Chicago, IL`
 
 **Frontend:** open http://127.0.0.1:8000/ for a small planner page. Enter a start and finish to see the route on a map, the total cost and a clickable list of fuel stops.
 

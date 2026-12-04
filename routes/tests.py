@@ -42,11 +42,15 @@ class ParseLocationTests(SimpleTestCase):
 
 class RouteApiTests(SimpleTestCase):
     def test_bad_input_is_400(self):
-        resp = self.client.get("/api/route/", {"start": "Nowhere, ZZ", "finish": "Dallas, TX"})
+        resp = self.client.post("/api/route/", {"start": "Nowhere, ZZ", "finish": "Dallas, TX"}, content_type="application/json")
         self.assertEqual(resp.status_code, 400)
 
     @patch("routes.views.plan_trip", return_value={"fuel_stops": []})
     def test_ok_adds_map_url(self, _):
-        resp = self.client.get("/api/route/", {"start": "Dallas, TX", "finish": "Austin, TX"})
+        resp = self.client.post("/api/route/", {"start": "Dallas, TX", "finish": "Austin, TX"}, content_type="application/json")
         self.assertEqual(resp.status_code, 200)
         self.assertIn("/map/?start=", resp.json()["map_url"])
+
+    def test_api_rejects_missing_body(self):
+        self.assertEqual(self.client.post("/api/route/", "oops", content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.get("/api/route/").status_code, 405)
