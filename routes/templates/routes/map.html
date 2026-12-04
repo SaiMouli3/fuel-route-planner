@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel Route Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    body { margin: 0; font: 14px system-ui, sans-serif; }
+    header { padding: 10px 16px; background: #1f2937; color: #fff; }
+    header form { display: flex; gap: 8px; flex-wrap: wrap; }
+    header input { padding: 6px; min-width: 180px; }
+    #summary { margin-top: 6px; }
+    .error { color: #fca5a5; }
+    #map { height: calc(100vh - 90px); }
+  </style>
+</head>
+<body>
+<header>
+  <form method="get">
+    <input name="start" placeholder="Start, e.g. Dallas, TX" value="{{ query.start }}" required>
+    <input name="finish" placeholder="Finish, e.g. Chicago, IL" value="{{ query.finish }}" required>
+    <button>Plan route</button>
+  </form>
+  <div id="summary">
+    {% if error %}<span class="error">{{ error }}</span>
+    {% elif result %}{{ result.distance_miles }} mi · {{ result.fuel_stops|length }} fuel stop(s) · total fuel ${{ result.total_fuel_cost }}{% endif %}
+  </div>
+</header>
+<div id="map"></div>
+{{ result|json_script:"trip" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map("map").setView([39.5, -98.35], 4);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors"
+  }).addTo(map);
+
+  const trip = JSON.parse(document.getElementById("trip").textContent);
+  if (trip) {
+    // Route line, then start/finish pins and one marker per fuel stop
+    const line = L.geoJSON(trip.route, { style: { color: "#2563eb", weight: 5 } }).addTo(map);
+    map.fitBounds(line.getBounds(), { padding: [20, 20] });
+    L.marker([trip.start.lat, trip.start.lon]).bindPopup("Start").addTo(map);
+    L.marker([trip.finish.lat, trip.finish.lon]).bindPopup("Finish").addTo(map);
+    trip.fuel_stops.forEach((s, i) => {
+      L.circleMarker([s.lat, s.lon], { radius: 9, color: "#dc2626", fillOpacity: 0.9 })
+        .bindPopup(`<b>Stop ${i + 1}: ${s.name}</b><br>${s.address}, ${s.city}, ${s.state}` +
+                   `<br>Mile ${s.route_mile} · $${s.price_per_gallon}/gal` +
+                   `<br>${s.gallons} gal = $${s.cost}`)
+        .addTo(map);
+    });
+  }
+</script>
+</body>
+</html>
